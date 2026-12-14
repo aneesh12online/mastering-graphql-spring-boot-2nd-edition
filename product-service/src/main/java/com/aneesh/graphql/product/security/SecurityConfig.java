@@ -35,9 +35,8 @@ public class SecurityConfig {
 
     /**
      * GraphQL has one endpoint, so the URL rules stay open and each query or
-     * mutation
-     * is protected with @PreAuthorize. A caller can sign in with HTTP Basic
-     * or a JWT.
+     * mutation is protected with @PreAuthorize. A caller can sign in with
+     * HTTP Basic or a JWT.
      */
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http)
