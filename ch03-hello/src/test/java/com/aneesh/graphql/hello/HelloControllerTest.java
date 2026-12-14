@@ -15,13 +15,15 @@ class HelloControllerTest {
     void saysHelloToGraphQlByDefault() {
         graphQlTester.document("{ hello }")
                 .execute()
-                .path("hello").entity(String.class).isEqualTo("Hello, GraphQL!");
+                .path("hello").entity(String.class)
+                .isEqualTo("Hello, GraphQL!");
     }
 
     @Test
     void saysHelloToTheGivenName() {
         graphQlTester.document("{ hello(name: \"Aneesh\") }")
                 .execute()
-                .path("hello").entity(String.class).isEqualTo("Hello, Aneesh!");
+                .path("hello").entity(String.class)
+                .isEqualTo("Hello, Aneesh!");
     }
 }

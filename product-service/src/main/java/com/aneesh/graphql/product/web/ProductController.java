@@ -37,18 +37,21 @@ public class ProductController {
         try {
             return productService.findById(id);
         } catch (ProductNotFoundException ex) {
-            return null; // the schema says product(id) is nullable: null means "not found"
+            return null; // the schema says product(id) is nullable: null
+                         // means "not found"
         }
     }
 
     @QueryMapping
-    public List<Product> products(@Argument ProductFilter filter, @Argument ProductSort sort) {
+    public List<Product> products(@Argument ProductFilter filter,
+            @Argument ProductSort sort) {
         return productService.search(filter, sort.toSort());
     }
 
     @QueryMapping
     public Window<Product> productPage(ScrollSubrange subrange) {
-        ScrollPosition position = subrange.position().orElse(ScrollPosition.keyset());
+        ScrollPosition position = subrange.position()
+                .orElse(ScrollPosition.keyset());
         int size = subrange.count().orElse(DEFAULT_PAGE_SIZE);
         return productService.page(position, size);
     }
@@ -61,7 +64,8 @@ public class ProductController {
 
     @MutationMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public Product updateProduct(@Argument Long id, @Argument ProductUpdateInput input) {
+    public Product updateProduct(@Argument Long id,
+            @Argument ProductUpdateInput input) {
         return productService.update(id, input);
     }
 
@@ -73,7 +77,8 @@ public class ProductController {
 
     @MutationMapping
     @PreAuthorize("isAuthenticated()")
-    public Review addReview(@Argument Long productId, @Argument @Valid ReviewInput input) {
+    public Review addReview(@Argument Long productId,
+            @Argument @Valid ReviewInput input) {
         return productService.addReview(productId, input);
     }
 }

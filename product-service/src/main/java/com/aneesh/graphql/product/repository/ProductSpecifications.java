@@ -13,15 +13,20 @@ public final class ProductSpecifications {
     }
 
     public static Specification<Product> nameContains(String text) {
-        return (root, query, cb) -> text == null ? null
-                : cb.like(cb.lower(root.get("name")), "%" + text.toLowerCase() + "%");
+        return (root, query, cb) -> text == null
+                ? null
+                : cb.like(cb.lower(root.get("name")),
+                        "%" + text.toLowerCase() + "%");
     }
 
     public static Specification<Product> inCategory(Category category) {
-        return (root, query, cb) -> category == null ? null : cb.equal(root.get("category"), category);
+        return (root, query, cb) -> category == null
+                ? null
+                : cb.equal(root.get("category"), category);
     }
 
-    public static Specification<Product> priceBetween(BigDecimal min, BigDecimal max) {
+    public static Specification<Product> priceBetween(BigDecimal min,
+            BigDecimal max) {
         return (root, query, cb) -> {
             if (min == null && max == null) {
                 return null;
@@ -37,7 +42,8 @@ public final class ProductSpecifications {
     }
 
     public static Specification<Product> ratingAtLeast(Double minRating) {
-        return (root, query, cb) -> minRating == null ? null
+        return (root, query, cb) -> minRating == null
+                ? null
                 : cb.greaterThanOrEqualTo(root.get("totalRating"), minRating);
     }
 }

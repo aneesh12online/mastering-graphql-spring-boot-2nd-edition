@@ -1,5 +1,6 @@
 query productsInCategory($category: Category!) {
-    products(filter: {category: $category}, sort: {field: PRICE, direction: ASC}) {
+    products(filter: {category: $category},
+             sort: {field: PRICE, direction: ASC}) {
         id
         name
         price

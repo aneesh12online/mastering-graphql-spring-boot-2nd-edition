@@ -32,12 +32,16 @@ import static com.aneesh.graphql.product.repository.ProductSpecifications.rating
 public class ProductService {
 
     private final ProductRepository products;
+
     private final SellerRepository sellers;
+
     private final ReviewRepository reviews;
+
     private final ReviewEvents reviewEvents;
 
-    public ProductService(ProductRepository products, SellerRepository sellers,
-                          ReviewRepository reviews, ReviewEvents reviewEvents) {
+    public ProductService(ProductRepository products,
+            SellerRepository sellers,
+            ReviewRepository reviews, ReviewEvents reviewEvents) {
         this.products = products;
         this.sellers = sellers;
         this.reviews = reviews;
@@ -45,7 +49,8 @@ public class ProductService {
     }
 
     public Product findById(Long id) {
-        return products.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+        return products.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public List<Product> search(ProductFilter filter, Sort sort) {
@@ -60,10 +65,13 @@ public class ProductService {
         return products.findAll(spec, sort);
     }
 
-    /** One window (page) of products, ordered by id, for cursor pagination. */
+    /**
+     * One window (page) of products, ordered by id, for cursor pagination.
+     */
     public Window<Product> page(ScrollPosition position, int size) {
         return products.findBy(Specification.unrestricted(),
-                query -> query.sortBy(Sort.by("id")).limit(size).scroll(position));
+                query -> query.sortBy(Sort.by("id")).limit(size)
+                        .scroll(position));
     }
 
     @Transactional
@@ -71,7 +79,8 @@ public class ProductService {
         if (!sellers.existsById(input.sellerId())) {
             throw new SellerNotFoundException(input.sellerId());
         }
-        Product product = new Product(input.name(), input.description(), input.category(),
+        Product product = new Product(input.name(), input.description(),
+                input.category(),
                 input.price(), input.sellerId());
         return products.save(product);
     }
@@ -81,7 +90,8 @@ public class ProductService {
         Product product = findById(id);
         input.name().ifPresent(product::setName);
         if (!input.description().isOmitted()) {
-            product.setDescription(input.description().value()); // null clears it
+            product.setDescription(input.description().value()); // null
+                                                                 // clears it
         }
         input.category().ifPresent(product::setCategory);
         input.price().ifPresent(product::setPrice);
@@ -101,8 +111,9 @@ public class ProductService {
     @Transactional
     public Review addReview(Long productId, ReviewInput input) {
         Product product = findById(productId);
-        Review review = reviews.save(new Review(productId, input.reviewer(), input.rating(),
-                input.comment(), OffsetDateTime.now(ZoneOffset.UTC)));
+        Review review = reviews
+                .save(new Review(productId, input.reviewer(), input.rating(),
+                        input.comment(), OffsetDateTime.now(ZoneOffset.UTC)));
         product.addRating(input.rating());
         reviewEvents.publish(review);
         return review;

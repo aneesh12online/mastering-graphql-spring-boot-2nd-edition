@@ -16,7 +16,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 public class GraphQlErrorHandler {
 
     @GraphQlExceptionHandler
-    public GraphQLError notFound(ProductNotFoundException ex, DataFetchingEnvironment env) {
+    public GraphQLError notFound(ProductNotFoundException ex,
+            DataFetchingEnvironment env) {
         return GraphQLError.newError()
                 .errorType(ErrorType.NOT_FOUND)
                 .message(ex.getMessage())
@@ -27,7 +28,8 @@ public class GraphQlErrorHandler {
     }
 
     @GraphQlExceptionHandler
-    public GraphQLError sellerNotFound(SellerNotFoundException ex, DataFetchingEnvironment env) {
+    public GraphQLError sellerNotFound(SellerNotFoundException ex,
+            DataFetchingEnvironment env) {
         return GraphQLError.newError()
                 .errorType(ErrorType.BAD_REQUEST)
                 .message(ex.getMessage())
@@ -37,9 +39,13 @@ public class GraphQlErrorHandler {
     }
 
     @GraphQlExceptionHandler
-    public GraphQLError invalidInput(ConstraintViolationException ex, DataFetchingEnvironment env) {
-        List<Map<String, String>> violations = ex.getConstraintViolations().stream()
-                .map(v -> Map.of("field", lastNode(v.getPropertyPath().toString()), "message", v.getMessage()))
+    public GraphQLError invalidInput(ConstraintViolationException ex,
+            DataFetchingEnvironment env) {
+        List<Map<String, String>> violations = ex.getConstraintViolations()
+                .stream()
+                .map(v -> Map.of("field",
+                        lastNode(v.getPropertyPath().toString()), "message",
+                        v.getMessage()))
                 .toList();
         return GraphQLError.newError()
                 .errorType(ErrorType.BAD_REQUEST)
@@ -51,7 +57,8 @@ public class GraphQlErrorHandler {
     }
 
     @GraphQlExceptionHandler
-    public GraphQLError badLogin(BadCredentialsException ex, DataFetchingEnvironment env) {
+    public GraphQLError badLogin(BadCredentialsException ex,
+            DataFetchingEnvironment env) {
         return GraphQLError.newError()
                 .errorType(ErrorType.UNAUTHORIZED)
                 .message("Wrong user name or password")

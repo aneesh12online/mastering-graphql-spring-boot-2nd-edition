@@ -13,8 +13,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Proves that @BatchMapping avoids the N+1 problem: 3 SQL queries for 8 products. */
-@SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+/**
+ * Proves that @BatchMapping avoids the N+1 problem: 3 SQL queries for 8
+ * products.
+ */
+@SpringBootTest(properties =
+        "spring.jpa.properties.hibernate.generate_statistics=true")
 @AutoConfigureGraphQlTester
 class BatchLoadingTest {
 
@@ -29,14 +33,20 @@ class BatchLoadingTest {
 
     @Test
     void loadsSellersAndReviewsInOneQueryEach() {
-        Statistics stats = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        Statistics stats = entityManagerFactory.unwrap(SessionFactory.class)
+                .getStatistics();
         stats.clear();
 
-        graphQlTester.document("query { products { name seller { name } reviews { rating } } }")
+        graphQlTester.document(
+                """
+                        query {
+                          products { name seller { name } reviews { rating } }
+                        }""")
                 .execute()
                 .path("products").entityList(Object.class).hasSize(8);
 
-        // 1 query for products + 1 for all their sellers + 1 for all their reviews
+        // 1 query for products + 1 for all their sellers + 1 for all their
+        // reviews
         assertThat(stats.getPrepareStatementCount()).isEqualTo(3);
     }
 }

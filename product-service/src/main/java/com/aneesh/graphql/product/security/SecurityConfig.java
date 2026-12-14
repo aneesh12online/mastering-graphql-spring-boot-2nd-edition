@@ -34,29 +34,42 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     /**
-     * GraphQL has one endpoint, so the URL rules stay open and each query or mutation
-     * is protected with @PreAuthorize. A caller can sign in with HTTP Basic or a JWT.
+     * GraphQL has one endpoint, so the URL rules stay open and each query or
+     * mutation
+     * is protected with @PreAuthorize. A caller can sign in with HTTP Basic
+     * or a JWT.
      */
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
-                .requestMatchers("/actuator/**").hasRole("ADMIN")
-                .anyRequest().permitAll())
-            .httpBasic(Customizer.withDefaults())
-            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthConverter())))
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health/**",
+                                "/actuator/info")
+                        .permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
+                        .anyRequest().permitAll())
+                .httpBasic(Customizer.withDefaults())
+                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt
+                        .jwtAuthenticationConverter(jwtAuthConverter())))
+                .sessionManagement(s -> s.sessionCreationPolicy(
+                        SessionCreationPolicy.STATELESS));
         return http.build();
     }
 
-    /** Demo users only. Use a real user store (database, LDAP or an identity provider) in production. */
+    /**
+     * Demo users only. Use a real user store (database, LDAP or an identity
+     * provider) in production.
+     */
     @Bean
     UserDetailsService users(PasswordEncoder encoder) {
         return new InMemoryUserDetailsManager(
-                User.withUsername("user").password(encoder.encode("password")).roles("USER").build(),
-                User.withUsername("admin").password(encoder.encode("admin123")).roles("USER", "ADMIN").build());
+                User.withUsername("user").password(encoder.encode("password"))
+                        .roles("USER").build(),
+                User.withUsername("admin")
+                        .password(encoder.encode("admin123"))
+                        .roles("USER", "ADMIN").build());
     }
 
     @Bean
@@ -65,15 +78,18 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationManager authenticationManager(UserDetailsService users, PasswordEncoder encoder) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(users);
+    AuthenticationManager authenticationManager(UserDetailsService users,
+            PasswordEncoder encoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(
+                users);
         provider.setPasswordEncoder(encoder);
         return new ProviderManager(provider);
     }
 
     @Bean
     SecretKey jwtKey(@Value("${app.jwt.secret}") String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),
+                "HmacSHA256");
     }
 
     @Bean
@@ -83,15 +99,21 @@ public class SecurityConfig {
 
     @Bean
     JwtDecoder jwtDecoder(SecretKey jwtKey) {
-        return NimbusJwtDecoder.withSecretKey(jwtKey).macAlgorithm(MacAlgorithm.HS256).build();
+        return NimbusJwtDecoder.withSecretKey(jwtKey)
+                .macAlgorithm(MacAlgorithm.HS256).build();
     }
 
-    /** Reads the "roles" claim (for example ["USER","ADMIN"]) as ROLE_USER, ROLE_ADMIN. */
+    /**
+     * Reads the "roles" claim (for example ["USER","ADMIN"]) as ROLE_USER,
+     * ROLE_ADMIN.
+     */
     private JwtAuthenticationConverter jwtAuthConverter() {
-        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+        JwtGrantedAuthoritiesConverter authorities =
+                new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName("roles");
         authorities.setAuthorityPrefix("ROLE_");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        JwtAuthenticationConverter converter =
+                new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(authorities);
         return converter;
     }

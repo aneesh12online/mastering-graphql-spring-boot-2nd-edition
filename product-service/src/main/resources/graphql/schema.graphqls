@@ -1,5 +1,6 @@
 """
-The Product Service schema. Queries are public; mutations need a signed-in user.
+The Product Service schema.
+Queries are public; mutations need a signed-in user.
 """
 scalar DateTime
 
@@ -7,9 +8,15 @@ type Query {
     "One product by its id, or null if there is no such product."
     product(id: ID!): Product
     "All products that match the optional filter, in the requested order."
-    products(filter: ProductFilter, sort: ProductSort = {field: NAME, direction: ASC}): [Product!]!
+    products(
+        filter: ProductFilter
+        sort: ProductSort = {field: NAME, direction: ASC}
+    ): [Product!]!
     "Products one page at a time, using cursors (Relay connection)."
-    productPage(first: Int, after: String, last: Int, before: String): ProductConnection!
+    productPage(
+        first: Int, after: String
+        last: Int, before: String
+    ): ProductConnection!
     sellers: [Seller!]!
     seller(id: ID!): Seller
 }
@@ -48,7 +55,7 @@ type Product {
     "Average of all review ratings, from 0.0 to 5.0."
     totalRating: Float!
     reviewCount: Int!
-    "Units in stock, read from the inventory REST service (null if it is down)."
+    "Units in stock, from the inventory service (null if it is down)."
     stock: Int
 }
 

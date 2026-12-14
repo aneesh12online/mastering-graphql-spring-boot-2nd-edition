@@ -15,7 +15,10 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/** The client is tested against a mock server: no product-service needs to run. */
+/**
+ * The client is tested against a mock server: no product-service needs to
+ * run.
+ */
 @RestClientTest(ProductCatalogClient.class)
 @ActiveProfiles("test")
 @EnableConfigurationProperties(ProductClientProperties.class)
@@ -31,12 +34,17 @@ class ProductCatalogClientTest {
     void readsProductsOfOneCategory() {
         server.expect(requestTo("http://localhost:8080/graphql"))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("\"category\":\"BOOKS\"")))
-                .andRespond(withSuccess("""
+                .andExpect(content().string(org.hamcrest.Matchers
+                        .containsString("\"category\":\"BOOKS\"")))
+                .andRespond(withSuccess(
+                        """
                         {"data":{"products":[
-                          {"id":"4","name":"GraphQL in Practice","price":34.9,"totalRating":5.0},
-                          {"id":"5","name":"The Java Cookbook","price":44.0,"totalRating":0.0}]}}
-                        """, MediaType.APPLICATION_JSON));
+                          {"id":"4","name":"GraphQL in Practice",
+                           "price":34.9,"totalRating":5.0},
+                          {"id":"5","name":"The Java Cookbook",
+                           "price":44.0,"totalRating":0.0}]}}
+                        """,
+                        MediaType.APPLICATION_JSON));
 
         assertThat(client.productsIn("BOOKS"))
                 .extracting(ProductSummary::name)
@@ -46,7 +54,8 @@ class ProductCatalogClientTest {
     @Test
     void returnsNullForMissingProduct() {
         server.expect(requestTo("http://localhost:8080/graphql"))
-                .andRespond(withSuccess("{\"data\":{\"product\":null}}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("{\"data\":{\"product\":null}}",
+                        MediaType.APPLICATION_JSON));
 
         assertThat(client.product(99)).isNull();
     }

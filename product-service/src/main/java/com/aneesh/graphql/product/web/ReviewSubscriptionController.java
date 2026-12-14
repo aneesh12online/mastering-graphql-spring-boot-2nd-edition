@@ -19,6 +19,7 @@ public class ReviewSubscriptionController {
     @SubscriptionMapping
     public Flux<Review> reviewAdded(@Argument Long productId) {
         return reviewEvents.stream()
-                .filter(review -> productId == null || productId.equals(review.getProductId()));
+                .filter(review -> productId == null
+                        || productId.equals(review.getProductId()));
     }
 }

@@ -18,35 +18,45 @@ import graphql.schema.GraphQLScalarType;
 /** DateTime as an ISO-8601 string, for example 2026-12-14T10:15:30Z. */
 public final class DateTimeScalar {
 
-    public static final GraphQLScalarType INSTANCE = GraphQLScalarType.newScalar()
+    public static final GraphQLScalarType INSTANCE = GraphQLScalarType
+            .newScalar()
             .name("DateTime")
-            .description("An ISO-8601 date-time with offset, e.g. 2026-12-14T10:15:30Z")
+            .description(
+                    "An ISO-8601 date-time with offset, "
+                            + "e.g. 2026-12-14T10:15:30Z")
             .coercing(new Coercing<OffsetDateTime, String>() {
 
                 @Override
-                public String serialize(Object value, GraphQLContext context, Locale locale) {
+                public String serialize(Object value, GraphQLContext context,
+                        Locale locale) {
                     if (value instanceof OffsetDateTime dateTime) {
-                        return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(dateTime);
+                        return DateTimeFormatter.ISO_OFFSET_DATE_TIME
+                                .format(dateTime);
                     }
-                    throw new CoercingSerializeException("Expected an OffsetDateTime but got " + value);
+                    throw new CoercingSerializeException(
+                            "Expected an OffsetDateTime but got " + value);
                 }
 
                 @Override
-                public OffsetDateTime parseValue(Object input, GraphQLContext context, Locale locale) {
+                public OffsetDateTime parseValue(Object input,
+                        GraphQLContext context, Locale locale) {
                     try {
                         return OffsetDateTime.parse(input.toString());
                     } catch (DateTimeParseException ex) {
-                        throw new CoercingParseValueException("Not an ISO-8601 date-time: " + input);
+                        throw new CoercingParseValueException(
+                                "Not an ISO-8601 date-time: " + input);
                     }
                 }
 
                 @Override
-                public OffsetDateTime parseLiteral(Value<?> input, CoercedVariables variables,
-                                                   GraphQLContext context, Locale locale) {
+                public OffsetDateTime parseLiteral(Value<?> input,
+                        CoercedVariables variables,
+                        GraphQLContext context, Locale locale) {
                     if (input instanceof StringValue string) {
                         return parseValue(string.getValue(), context, locale);
                     }
-                    throw new CoercingParseLiteralException("DateTime must be a string");
+                    throw new CoercingParseLiteralException(
+                            "DateTime must be a string");
                 }
             })
             .build();

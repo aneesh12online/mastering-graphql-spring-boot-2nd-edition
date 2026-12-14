@@ -10,11 +10,14 @@ import org.springframework.context.annotation.Profile;
 @EnableConfigurationProperties(ProductClientProperties.class)
 public class ClientConfig {
 
-    /** Prints the electronics catalogue once at start-up (not during tests). */
+    /**
+     * Prints the electronics catalogue once at start-up (not during tests).
+     */
     @Bean
     @Profile("!test")
     ApplicationRunner printCatalog(ProductCatalogClient client) {
-        return args -> client.productsIn("ELECTRONICS").forEach(p ->
-                System.out.printf("%-22s %8.2f  rating %.1f%n", p.name(), p.price(), p.totalRating()));
+        return args -> client.productsIn("ELECTRONICS")
+                .forEach(p -> System.out.printf("%-22s %8.2f  rating %.1f%n",
+                        p.name(), p.price(), p.totalRating()));
     }
 }

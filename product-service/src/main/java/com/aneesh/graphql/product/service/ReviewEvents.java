@@ -9,7 +9,8 @@ import reactor.core.publisher.Sinks;
 @Component
 public class ReviewEvents {
 
-    private final Sinks.Many<Review> sink = Sinks.many().multicast().directBestEffort();
+    private final Sinks.Many<Review> sink = Sinks.many().multicast()
+            .directBestEffort();
 
     public void publish(Review review) {
         sink.tryEmitNext(review);

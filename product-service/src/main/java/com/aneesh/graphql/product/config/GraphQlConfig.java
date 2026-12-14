@@ -16,7 +16,10 @@ public class GraphQlConfig {
         return wiring -> wiring.scalar(DateTimeScalar.INSTANCE);
     }
 
-    /** Rejects queries nested deeper than 8 levels (product - reviews - product - ...). */
+    /**
+     * Rejects queries nested deeper than 8 levels (product - reviews -
+     * product - ...).
+     */
     @Bean
     MaxQueryDepthInstrumentation maxQueryDepth() {
         return new MaxQueryDepthInstrumentation(8);

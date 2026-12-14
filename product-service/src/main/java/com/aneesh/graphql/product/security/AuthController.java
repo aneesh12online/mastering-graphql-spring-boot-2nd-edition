@@ -25,9 +25,11 @@ public class AuthController {
     private static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
 
     private final AuthenticationManager authenticationManager;
+
     private final JwtEncoder jwtEncoder;
 
-    public AuthController(AuthenticationManager authenticationManager, JwtEncoder jwtEncoder) {
+    public AuthController(AuthenticationManager authenticationManager,
+            JwtEncoder jwtEncoder) {
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
     }
@@ -36,9 +38,11 @@ public class AuthController {
     }
 
     @MutationMapping
-    public AuthPayload login(@Argument String username, @Argument String password) {
+    public AuthPayload login(@Argument String username,
+            @Argument String password) {
         Authentication auth = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(username, password));
+                UsernamePasswordAuthenticationToken.unauthenticated(username,
+                        password));
         List<String> roles = auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .filter(a -> a.startsWith("ROLE_"))
@@ -54,7 +58,9 @@ public class AuthController {
                 .claim("roles", roles)
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        String token = jwtEncoder
+                .encode(JwtEncoderParameters.from(header, claims))
+                .getTokenValue();
         return new AuthPayload(token, expiresAt.atOffset(ZoneOffset.UTC));
     }
 }

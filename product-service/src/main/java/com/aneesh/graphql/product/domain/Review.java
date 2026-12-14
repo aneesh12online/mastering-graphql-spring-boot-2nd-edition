@@ -27,7 +27,8 @@ public class Review {
     protected Review() {
     }
 
-    public Review(Long productId, String reviewer, int rating, String comment, OffsetDateTime createdAt) {
+    public Review(Long productId, String reviewer, int rating, String comment,
+            OffsetDateTime createdAt) {
         this.productId = productId;
         this.reviewer = reviewer;
         this.rating = rating;
@@ -35,10 +36,22 @@ public class Review {
         this.createdAt = createdAt;
     }
 
-    public Long getId() { return id; }
-    public Long getProductId() { return productId; }
-    public String getReviewer() { return reviewer; }
-    public int getRating() { return rating; }
-    public String getComment() { return comment; }
-    public OffsetDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+    public Long getProductId() {
+        return productId;
+    }
+    public String getReviewer() {
+        return reviewer;
+    }
+    public int getRating() {
+        return rating;
+    }
+    public String getComment() {
+        return comment;
+    }
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

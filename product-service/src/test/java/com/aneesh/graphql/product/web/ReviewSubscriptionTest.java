@@ -12,7 +12,10 @@ import org.springframework.graphql.test.tester.GraphQlTester;
 import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
 
-/** Runs the subscription through the GraphQL engine directly, without HTTP or WebSocket. */
+/**
+ * Runs the subscription through the GraphQL engine directly, without HTTP or
+ * WebSocket.
+ */
 @SpringBootTest
 @AutoConfigureGraphQlTester
 class ReviewSubscriptionTest {
@@ -26,14 +29,20 @@ class ReviewSubscriptionTest {
     @Test
     void streamsNewReviewsForOneProduct() {
         Flux<String> reviewers = graphQlTester
-                .document("subscription { reviewAdded(productId: 4) { reviewer rating } }")
+                .document(
+                        """
+                                subscription {
+                                  reviewAdded(productId: 4) { reviewer rating }
+                                }""")
                 .executeSubscription()
                 .toFlux("reviewAdded.reviewer", String.class);
 
         StepVerifier.create(reviewers)
                 .then(() -> {
-                    productService.addReview(5L, new ReviewInput("ignored", 3, "other product"));
-                    productService.addReview(4L, new ReviewInput("zoe", 5, "Excellent"));
+                    productService.addReview(5L,
+                            new ReviewInput("ignored", 3, "other product"));
+                    productService.addReview(4L,
+                            new ReviewInput("zoe", 5, "Excellent"));
                 })
                 .expectNext("zoe")
                 .thenCancel()

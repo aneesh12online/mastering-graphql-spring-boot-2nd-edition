@@ -15,12 +15,15 @@ public class InventoryClientConfig {
 
     @Bean
     InventoryClient inventoryClient(RestClient.Builder builder,
-                                    @Value("${inventory.base-url}") String baseUrl) {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+            @Value("${inventory.base-url}") String baseUrl) {
+        SimpleClientHttpRequestFactory requestFactory =
+                new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(2));
         requestFactory.setReadTimeout(Duration.ofSeconds(2));
-        RestClient restClient = builder.baseUrl(baseUrl).requestFactory(requestFactory).build();
-        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
+        RestClient restClient = builder.baseUrl(baseUrl)
+                .requestFactory(requestFactory).build();
+        return HttpServiceProxyFactory
+                .builderFor(RestClientAdapter.create(restClient))
                 .build()
                 .createClient(InventoryClient.class);
     }

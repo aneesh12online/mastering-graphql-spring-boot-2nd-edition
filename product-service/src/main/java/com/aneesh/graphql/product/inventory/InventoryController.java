@@ -5,7 +5,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Stands in for a separate inventory REST service so that the sample runs on its own.
+ * Stands in for a separate inventory REST service so that the sample runs on
+ * its own.
  * In a real system this would live in another application.
  */
 @RestController

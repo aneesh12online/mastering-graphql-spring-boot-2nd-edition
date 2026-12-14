@@ -16,9 +16,11 @@ import org.springframework.stereotype.Controller;
 public class SellerController {
 
     private final SellerRepository sellers;
+
     private final ProductRepository products;
 
-    public SellerController(SellerRepository sellers, ProductRepository products) {
+    public SellerController(SellerRepository sellers,
+            ProductRepository products) {
         this.sellers = sellers;
         this.products = products;
     }
