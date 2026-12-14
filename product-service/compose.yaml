@@ -1,0 +1,10 @@
+# PostgreSQL for the "postgres" profile (Chapter 10). Not run by the author: Docker was not available.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: products
+      POSTGRES_USER: products
+      POSTGRES_PASSWORD: products
+    ports:
+      - "5432:5432"

@@ -1,0 +1,121 @@
+"""
+The Product Service schema. Queries are public; mutations need a signed-in user.
+"""
+scalar DateTime
+
+type Query {
+    "One product by its id, or null if there is no such product."
+    product(id: ID!): Product
+    "All products that match the optional filter, in the requested order."
+    products(filter: ProductFilter, sort: ProductSort = {field: NAME, direction: ASC}): [Product!]!
+    "Products one page at a time, using cursors (Relay connection)."
+    productPage(first: Int, after: String, last: Int, before: String): ProductConnection!
+    sellers: [Seller!]!
+    seller(id: ID!): Seller
+}
+
+type Mutation {
+    addProduct(input: ProductInput!): Product!
+    updateProduct(id: ID!, input: ProductUpdateInput!): Product!
+    deleteProduct(id: ID!): Boolean!
+    addReview(productId: ID!, input: ReviewInput!): Review!
+    "Exchange a user name and password for a JWT (used by the jwt profile)."
+    login(username: String!, password: String!): AuthPayload!
+}
+
+type Subscription {
+    "New reviews as they arrive; pass a productId to watch one product."
+    reviewAdded(productId: ID): Review!
+}
+
+enum Category {
+    ELECTRONICS
+    BOOKS
+    HOME
+    FASHION
+    SPORTS
+    TOYS
+}
+
+type Product {
+    id: ID!
+    name: String!
+    description: String
+    category: Category!
+    price: Float!
+    seller: Seller!
+    reviews: [Review!]!
+    "Average of all review ratings, from 0.0 to 5.0."
+    totalRating: Float!
+    reviewCount: Int!
+    "Units in stock, read from the inventory REST service (null if it is down)."
+    stock: Int
+}
+
+type Seller {
+    id: ID!
+    name: String!
+    "Visible to admins only; null for everyone else."
+    email: String
+    products: [Product!]!
+}
+
+type Review {
+    id: ID!
+    reviewer: String!
+    rating: Int!
+    comment: String
+    createdAt: DateTime!
+    product: Product!
+}
+
+type AuthPayload {
+    token: String!
+    expiresAt: DateTime!
+}
+
+input ProductInput {
+    name: String!
+    description: String
+    category: Category!
+    price: Float!
+    sellerId: ID!
+}
+
+"Every field is optional: only the fields you send are changed."
+input ProductUpdateInput {
+    name: String
+    description: String
+    category: Category
+    price: Float
+}
+
+input ReviewInput {
+    reviewer: String!
+    rating: Int!
+    comment: String
+}
+
+input ProductFilter {
+    nameContains: String
+    category: Category
+    minPrice: Float
+    maxPrice: Float
+    minRating: Float
+}
+
+enum ProductSortField {
+    NAME
+    PRICE
+    RATING
+}
+
+enum SortDirection {
+    ASC
+    DESC
+}
+
+input ProductSort {
+    field: ProductSortField!
+    direction: SortDirection = ASC
+}
